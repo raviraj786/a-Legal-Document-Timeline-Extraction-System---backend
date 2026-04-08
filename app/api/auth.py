@@ -39,16 +39,31 @@ async def sync_user(
             User.supabase_id == supabase_id
         )
 
+        if not existing_user:
+            # Check by email too - case insensitive
+            existing_user = await User.find_one(
+                User.email == email.lower()
+            )
+            
+            if existing_user:
+                # Update supabase_id if it changed
+                existing_user.supabase_id = supabase_id
+                await existing_user.save()
+                return {
+                    "message": "User ID updated",
+                    "user": existing_user
+                }
+
         if existing_user:
             return {
                 "message": "User exists",
                 "user": existing_user
             }
 
-        # ✅ FIXED HERE
+        # Create New User
         new_user = User(
             supabase_id=supabase_id,
-            email=email
+            email=email.lower()
         )
 
         await new_user.insert()

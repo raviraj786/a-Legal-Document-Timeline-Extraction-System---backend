@@ -12,6 +12,15 @@ from app.api.auth import router as auth_router
 from app.api.documents import router as doc_router
 from app.api.timeline import router as timeline_router
 
+import logging
+
+# Configure basic logging
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s [%(levelname)s] %(message)s",
+    handlers=[logging.StreamHandler()]
+)
+
 # Load environment variables
 load_dotenv()
 
@@ -24,18 +33,18 @@ async def lifespan(app: FastAPI):
     # 1. Ensure uploads directory exists
     if not os.path.exists("uploads"):
         os.makedirs("uploads")
-        print("📁 Created 'uploads' directory")
+        logging.info("Created 'uploads' directory")
 
     # 2. Initialize Database (Beanie + MongoDB)
     try:
         await init_db()
-        print("🚀 MongoDB Connected & Models Initialized")
+        logging.info("MongoDB Connected & Models Initialized")
     except Exception as e:
-        print(f"❌ Database connection failed: {e}")
+        logging.error(f"Database connection failed: {e}")
         # Server stop na ho isliye handle kiya, par production me check karein
     
     yield
-    print("🛑 Shutdown complete")
+    logging.info("Shutdown complete")
 
 
 app = FastAPI(

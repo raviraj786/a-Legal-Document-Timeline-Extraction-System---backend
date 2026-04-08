@@ -15,6 +15,7 @@ It uses MongoDB for storing application data and Supabase Auth for authenticatio
 - FastAPI (Python 3.11)
 - MongoDB
 - Motor (async MongoDB driver)
+
 - Beanie ODM
 - Supabase Auth (JWT validation)
 - PyPDF2 / pdfplumber (PDF text extraction)
@@ -41,3 +42,7 @@ It uses MongoDB for storing application data and Supabase Auth for authenticatio
 
 ## Project Structure
 
+
+
+.venv\Scripts\activate
+uvicorn app.main:app --reload

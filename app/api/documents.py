@@ -64,7 +64,7 @@ async def upload_document(file: UploadFile = File(...), current_user=Depends(get
         }
     
     except Exception as e:
-        print(f"❌ UPLOAD CRASH: {str(e)}")
+        print(f"[ERROR] UPLOAD CRASH: {str(e)}")
         raise HTTPException(status_code=500, detail=f"Server Error: {str(e)}")
 
 

@@ -35,7 +35,6 @@ async def extract_events_from_llm(chunk: str):
         response = client.chat.completions.create(
             model="Qwen/Qwen2.5-Coder-7B-Instruct", 
             messages=[{"role": "user", "content": prompt}],
-            # FIX: Spelling was "jspn_object"
             response_format={"type": "json_object"},
             temperature=0.1
         )
@@ -46,7 +45,7 @@ async def extract_events_from_llm(chunk: str):
         return data.get("events", [])
         
     except Exception as e:
-        print(f"❌ LLM Error: {e}")
+        print(f"[ERROR] LLM Error: {e}")
         return []
 
 async def process_document_pipeline(document: DocumentModel):
@@ -56,13 +55,13 @@ async def process_document_pipeline(document: DocumentModel):
     try:
         # 1. Update Status: Processing Start
         await document.set({"status": "processing", "progress": 10})
-        print(f"🚀 Processing: {document.filename}")
+        print(f"[INFO] Processing: {document.filename}")
 
         text = extract_text_from_file(document.file_path)
 
         if not text.strip():
             await document.set({"status": "failed"})
-            print("❌ No text extracted!")
+            print("[ERROR] No text extracted!")
             return
 
         # 2. Chunking
@@ -71,7 +70,7 @@ async def process_document_pipeline(document: DocumentModel):
 
         # 3. Process Chunks
         for i, chunk in enumerate(chunks):
-            print(f"📦 Processing chunk {i+1}/{len(chunks)}...")
+            print(f"[INFO] Processing chunk {i+1}/{len(chunks)}...")
             
             # Progress update logic
             progress_val = 10 + int(((i + 1) / len(chunks)) * 70)
@@ -84,7 +83,7 @@ async def process_document_pipeline(document: DocumentModel):
             await asyncio.sleep(1) # Rate limit protection
 
         # 4. Saving Events
-        print(f"💾 Saving {len(all_extracted_events)} events...")
+        print(f"[INFO] Saving {len(all_extracted_events)} events...")
         for event in all_extracted_events:
             t = TimelineModel(
                 document_id=str(document.id),
@@ -103,8 +102,8 @@ async def process_document_pipeline(document: DocumentModel):
             "progress": 100,
             "processed": True # for backward compatibility
         })
-        print("✅ Document Processed Successfully!")
+        print("[SUCCESS] Document Processed Successfully!")
 
     except Exception as e:
-        print(f"💥 Pipeline Crash: {e}")
+        print(f"[CRITICAL] Pipeline Crash: {e}")
         await document.set({"status": "failed"})
